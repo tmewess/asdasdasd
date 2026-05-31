@@ -34,20 +34,28 @@ async function runMigrations() {
       CREATE TABLE IF NOT EXISTS "accounts" (
         "id" serial PRIMARY KEY,
         "phone" text,
-        "status" text NOT NULL DEFAULT 'available',
-        "price" integer NOT NULL DEFAULT 0,
+        "country" text NOT NULL DEFAULT '',
+        "phone_prefix" text,
         "dc_id" text,
         "user_id" text,
         "auth_key" text,
-        "country" text,
+        "description" text,
+        "status" text NOT NULL DEFAULT 'available',
+        "price" double precision NOT NULL DEFAULT 0,
+        "is_free" text NOT NULL DEFAULT 'false',
+        "has_premium" boolean NOT NULL DEFAULT false,
         "has_password" boolean NOT NULL DEFAULT false,
         "password" text,
+        "spam_block" text,
+        "registration_date" text,
+        "origin" text,
         "file_path" text,
         "file_name" text,
         "lolz_item_id" text,
+        "last_activity" text,
         "session_id" integer,
-        "sold_at" timestamptz,
-        "created_at" timestamptz NOT NULL DEFAULT now()
+        "created_at" timestamptz NOT NULL DEFAULT now(),
+        "sold_at" timestamptz
       );
       CREATE TABLE IF NOT EXISTS "orders" (
         "id" serial PRIMARY KEY,
@@ -85,6 +93,14 @@ async function runMigrations() {
         "telegram_user_id" text NOT NULL UNIQUE,
         "created_at" timestamptz NOT NULL DEFAULT now()
       );
+      ALTER TABLE "accounts" ADD COLUMN IF NOT EXISTS "phone_prefix" text;
+      ALTER TABLE "accounts" ADD COLUMN IF NOT EXISTS "description" text;
+      ALTER TABLE "accounts" ADD COLUMN IF NOT EXISTS "is_free" text NOT NULL DEFAULT 'false';
+      ALTER TABLE "accounts" ADD COLUMN IF NOT EXISTS "has_premium" boolean NOT NULL DEFAULT false;
+      ALTER TABLE "accounts" ADD COLUMN IF NOT EXISTS "spam_block" text;
+      ALTER TABLE "accounts" ADD COLUMN IF NOT EXISTS "registration_date" text;
+      ALTER TABLE "accounts" ADD COLUMN IF NOT EXISTS "origin" text;
+      ALTER TABLE "accounts" ADD COLUMN IF NOT EXISTS "last_activity" text;
     `);
     logger.info("Database migrations completed.");
   } catch (err) {
@@ -103,7 +119,6 @@ runMigrations().then(() => {
     logger.info({ port }, "Server listening");
   });
 
-  // Start Telegram bot
   startBot().catch((err) => {
     logger.error({ err }, "Bot startup error");
   });
