@@ -33,8 +33,6 @@ app.use(express.urlencoded({ extended: true }));
 
 app.use("/api", router);
 
-// On external hosting (non-Replit), serve the built Vite apps as static files.
-// On Replit, the proxy routes /tg-shop/ and /admin-panel/ to their own Vite dev servers.
 if (!process.env["REPLIT_DEV_DOMAIN"]) {
   const distBase = path.join(__dirname, "..", "..");
 
@@ -43,7 +41,7 @@ if (!process.env["REPLIT_DEV_DOMAIN"]) {
 
   if (fs.existsSync(tgShopDist)) {
     app.use("/tg-shop", express.static(tgShopDist));
-    app.get("/tg-shop/*", (_req, res) => {
+    app.get("/tg-shop/*path", (_req, res) => {
       res.sendFile(path.join(tgShopDist, "index.html"));
     });
     logger.info({ tgShopDist }, "Serving tg-shop static files");
@@ -53,7 +51,7 @@ if (!process.env["REPLIT_DEV_DOMAIN"]) {
 
   if (fs.existsSync(adminPanelDist)) {
     app.use("/admin-panel", express.static(adminPanelDist));
-    app.get("/admin-panel/*", (_req, res) => {
+    app.get("/admin-panel/*path", (_req, res) => {
       res.sendFile(path.join(adminPanelDist, "index.html"));
     });
     logger.info({ adminPanelDist }, "Serving admin-panel static files");
